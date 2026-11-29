@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shixianba 單字複習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 友善的教練，務實、鼓勵，不囉嗦
+   IDEA: 航空登機證——每個單字是一張要「登機」的票（呼應 Layover／機場）
+   PICTURE: 練習區正中的登機證測驗卡本身
+   COLOUR and TYPE: 海青色頂帶、白色票卡、珊瑚紅點綴；Outfit + Noto Sans TC
+   LAYOUT: 頂部數據列、分頁、置中單欄 760px，手機自動堆疊 */
+:root{color-scheme:light dark;--bg:light-dark(#e8f1f2,#06171c);--ink:light-dark(#0c262d,#e3f0f1);--mut:light-dark(#4c6a71,#8eaeb4);--sea:light-dark(#0f5d6b,#0a3641);--card:light-dark(#ffffff,#0f2a32);--soft:light-dark(#f2f7f8,#0b2229);--line:light-dark(#cfe0e2,#1f434c);--acc:#ff5d47;--ok:light-dark(#137d52,#3ccf8e);--bad:light-dark(#cc3523,#ff7b68)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Outfit","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--sea);color:#fff;padding:28px max(5vw,16px) 22px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+.sub{margin:6px 0 18px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:26px;line-height:1.1;font-weight:800}
+.stat span{font-size:13px;opacity:.85}
+nav{display:flex;gap:6px;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px)}
+nav button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:16px max(5vw,16px) 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.lbl{font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.lbl:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-weight:500}
+.chip.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.chip small{opacity:.75;margin-left:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,input[type=text],input[type=search],textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:8px 12px;font-size:16px}
+textarea{width:100%;min-height:140px;resize:vertical}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:17px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:16px}
+.btn.sm{min-height:40px;font-size:15px;padding:0 14px}
+.start{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.start .btn{flex:1 1 200px}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+/* boarding pass */
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;color:var(--mut)}
+.prog{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.pass{display:flex;background:var(--card);border-radius:18px;box-shadow:0 10px 30px -12px rgba(6,40,48,.35);overflow:hidden;animation:in .35s ease}
+@keyframes in{from{transform:translateY(10px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pass{animation:none}.prog i{transition:none}}
+.pass-main{flex:1;padding:20px 22px 22px;position:relative}
+.pass-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);font-weight:600}
+.tag{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.word{font-size:clamp(34px,8vw,52px);font-weight:800;line-height:1.1;margin:18px 0 6px;overflow-wrap:anywhere}
+.sent{font-size:20px;line-height:1.5;margin:16px 0 6px}
+.sent .blank{color:var(--acc)}
+.sentzh{color:var(--mut)}
+.spk{display:flex;gap:8px;margin-top:8px}
+.spk button{min-height:40px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.spk svg{width:18px;height:18px}
+.big-spk{width:96px;height:96px;border-radius:50%;border:0;background:var(--sea);color:#fff;display:grid;place-items:center;margin:18px 0 6px}
+.big-spk svg{width:44px;height:44px}
+.stub{width:140px;border-left:2px dashed var(--line);padding:20px 16px;background:var(--soft);display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.stub::before,.stub::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.stub::before{top:-10px}.stub::after{bottom:-10px}
+.stub .k{font-size:12px;color:var(--mut)}
+.stub .v{font-size:22px;font-weight:800;line-height:1.2}
+.lv{display:flex;gap:3px;margin-top:6px}.lv i{flex:1;height:6px;border-radius:3px;background:var(--line)}.lv i.f{background:var(--ok)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{min-height:60px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:17px}
+.opt b{flex:none;width:26px;height:26px;border-radius:7px;background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--mut)}
+.opt:hover:not(:disabled){border-color:var(--sea)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.opt:disabled{cursor:default}
+.typebox{display:flex;gap:10px;margin-top:14px}.typebox input{flex:1}
+.fb{margin-top:14px;border-radius:14px;padding:14px 16px;border:1px solid var(--line);background:var(--card)}
+.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--bad)}
+.fb h3{margin:0 0 4px;font-size:17px}.fb.ok h3{color:var(--ok)}.fb.no h3{color:var(--bad)}
+.fb .ans{font-size:20px;font-weight:700}
+.fb .ex{margin-top:8px}.fb .ex div:last-child{color:var(--mut)}
+.fb .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.done{text-align:center}
+.score{font-size:clamp(48px,12vw,72px);font-weight:800;line-height:1;margin:6px 0}
+.miss{text-align:left;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.ic{border:0;background:none;padding:4px;color:var(--sea)}.ic svg{width:18px;height:18px;vertical-align:-3px}
+.custlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.custlist div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:6px 6px 6px 12px}
+pre{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;overflow-x:auto;margin:6px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:600px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pass{flex-direction:column}
+ .stub{width:auto;border-left:0;border-top:2px dashed var(--line);flex-direction:row;align-items:center;gap:16px;padding:12px 16px}
+ .stub::before,.stub::after{top:-11px;left:auto}.stub::before{left:-10px}.stub::after{right:-10px;bottom:auto}
+ .opts{grid-template-columns:minmax(0,1fr)}
+ table{font-size:14px}
+ .hide-s{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Shixianba</h1>
+  <p class="sub">單字複習・看英文想中文，每天 10 分鐘。答對升級，答錯會再出現。</p>
+  <div class="stats">
+    <div class="stat"><b id="stDue">0</b><span>今天該複習</span></div>
+    <div class="stat"><b id="stMaster">0</b><span>已熟練</span></div>
+    <div class="stat"><b id="stWeak">0</b><span>弱字（錯過）</span></div>
+    <div class="stat"><b id="stStreak">0</b><span>連續天數</span></div>
+  </div>
+</div></header>
+
+<nav>
+  <button data-tab="practice" class="on">練習</button>
+  <button data-tab="list">單字表</button>
+  <button data-tab="import">匯入／備份</button>
+</nav>
+
+<main>
+<section id="practice">
+  <div id="setup" class="panel">
+    <div class="lbl">範圍（可複選）</div>
+    <div class="chips" id="catChips"></div>
+    <div class="lbl">練習方式</div>
+    <div class="chips" id="modeChips"></div>
+    <div class="lbl">每回題數</div>
+    <div class="chips" id="nChips"></div>
+    <div class="lbl">發音</div>
+    <div class="row">
+      <label class="row" style="gap:6px"><input type="checkbox" id="auto" style="width:20px;height:20px"> 出題自動唸</label>
+      <select id="rate" aria-label="語速"><option value="1">正常速度</option><option value="0.85">稍慢</option><option value="0.65">慢速</option></select>
+      <select id="voice" aria-label="聲音"></select>
+    </div>
+    <div class="start">
+      <button class="btn" id="go">開始複習</button>
+      <button class="btn ghost" id="goWeak">只練弱字</button>
+    </div>
+    <div class="hint" id="planHint"></div>
+  </div>
+
+  <div id="quiz" hidden>
+    <div class="bar"><span id="cnt">1 / 20</span><div class="prog"><i id="progBar" style="width:0"></div></div><button class="btn ghost sm" id="quit">結束</button></div>
+    <div id="card"></div>
+    <div id="ans"></div>
+    <div id="fb"></div>
+  </div>
+
+  <div id="done" class="panel done" hidden></div>
+</section>
+
+<section id="list" hidden>
+  <div class="panel">
+    <div class="row">
+      <input type="search" id="q" placeholder="搜尋英文或中文" style="flex:1 1 200px">
+      <select id="lcat" aria-label="分類"></select>
+      <label class="row" style="gap:6px"><input type="checkbox" id="lweak" style="width:20px;height:20px"> 只看弱字</label>
+    </div>
+    <div class="hint" id="lcount"></div>
+    <div class="scroll"><table><thead><tr><th>單字</th><th>中文</th><th class="hide-s">分類</th><th class="n">等級</th><th class="n">錯</th></tr></thead><tbody id="ltb"></tbody></table></div>
+  </div>
+</section>
+
+<section id="import" hidden>
+  <div class="panel">
+    <div class="lbl">新增自己的單字（例如歌詞裡查到的字）</div>
+    <p class="hint" style="margin-top:0">一行一個，用 <b>|</b> 分隔：英文 | 中文 | 例句（選填）| 例句中文（選填）。也可直接從 Excel 貼兩欄（Tab 分隔）。</p>
+    <pre>afloat | 漂浮著的；撐住
+pace | 步調 | Go at your own pace. | 照自己的步調。</pre>
+    <div class="row" style="margin:10px 0">
+      <input type="text" id="cname" placeholder="分類名稱，例如：SWIM 歌詞" style="flex:1 1 220px">
+    </div>
+    <textarea id="ctext" placeholder="在這裡貼上單字…"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="cadd">匯入</button></div>
+    <div class="custlist" id="clist"></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <div class="lbl">備份進度</div>
+    <p class="hint" style="margin-top:0">進度只存在這台電腦的這個瀏覽器。換電腦或清瀏覽器資料前，先複製備份碼存起來。</p>
+    <div class="row"><button class="btn ghost sm" id="bcopy">複製備份碼</button><button class="btn ghost sm" id="bres">貼上還原</button><button class="btn ghost sm" id="breset">清除所有進度</button></div>
+    <textarea id="btext" placeholder="還原時把備份碼貼在這裡，再按「貼上還原」" style="margin-top:10px;min-height:90px"></textarea>
+  </div>
+  <p class="hint">歌曲分類是依專輯曲名、主題整理的相關單字與自編例句，不是歌詞。想背歌詞裡的字，查到後用上方「新增」加入。</p>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const RAW={
+jh:`ability|能力|She has the ability to sing well.|她有把歌唱好的能力。
+absent|缺席的|He was absent from school today.|他今天沒來上學。
+accept|接受|Please accept my gift.|請收下我的禮物。
+accident|意外；事故|There was a car accident here.|這裡發生了車禍。
+achieve|達成|You can achieve your goal.|你可以達成目標。
+across|橫越|Walk across the street.|走過馬路。
+active|活躍的；主動的|My son is very active.|我兒子很活潑。
+address|地址|Write your address here.|在這裡寫你的地址。
+advice|建議|Thanks for your advice.|謝謝你的建議。
+afraid|害怕的|Don't be afraid.|別害怕。
+agree|同意|I agree with you.|我同意你。
+allow|允許|Phones are not allowed here.|這裡不允許用手機。
+almost|幾乎|I am almost done.|我快做完了。
+alone|獨自|He lives alone.|他獨自住。
+already|已經|I have already eaten.|我已經吃過了。
+angry|生氣的|Why are you angry?|你為什麼生氣？
+anyway|無論如何；反正|Anyway, let's go.|反正我們走吧。
+arrive|抵達|We arrive at nine.|我們九點抵達。
+avoid|避免|Avoid eating too late.|避免太晚吃東西。
+believe|相信|I believe you.|我相信你。
+borrow|借入|Can I borrow your pen?|可以借你的筆嗎？
+break|休息；打破|Let's take a break.|我們休息一下。
+bring|帶來|Bring your book tomorrow.|明天帶你的書。
+busy|忙碌的|I am busy today.|我今天很忙。
+careful|小心的|Be careful on the road.|路上小心。
+carry|攜帶；搬|Carry this box for me.|幫我搬這個箱子。
+change|改變；零錢|Keep the change.|不用找了。
+cheap|便宜的|This shirt is cheap.|這件襯衫很便宜。
+choose|選擇|Choose one color.|選一個顏色。
+collect|收集|He collects stamps.|他收集郵票。
+comfortable|舒適的|This chair is comfortable.|這張椅子很舒服。
+compare|比較|Compare these two prices.|比較這兩個價錢。
+complete|完成；完整的|Complete the form.|填完這張表。
+continue|繼續|Please continue.|請繼續。
+correct|正確的；改正|Your answer is correct.|你的答案正確。
+cost|花費|How much does it cost?|這要多少錢？
+count|數；計算|Count the boxes.|數一數箱子。
+culture|文化|I like Korean culture.|我喜歡韓國文化。
+customer|顧客|The customer is waiting.|顧客在等。
+dangerous|危險的|It is dangerous to drive fast.|開快車很危險。
+decide|決定|I decided to stay home.|我決定待在家。
+deliver|遞送|We deliver goods every day.|我們每天送貨。
+different|不同的|They are different.|它們不一樣。
+difficult|困難的|English is difficult for me.|英文對我來說很難。
+dream|夢；夢想|Follow your dream.|追隨你的夢想。
+during|在…期間|Don't talk during the test.|考試時不要說話。
+enough|足夠的|We have enough time.|我們有足夠時間。
+enter|進入|Enter the room quietly.|安靜進入房間。
+especially|尤其|I like fruit, especially apples.|我喜歡水果，尤其蘋果。
+excited|興奮的|The kids are excited.|孩子們很興奮。
+excuse|藉口；原諒|Excuse me.|不好意思。
+expensive|昂貴的|This phone is expensive.|這支手機很貴。
+explain|解釋|Can you explain it?|你能解釋嗎？
+fail|失敗|Don't be afraid to fail.|不要怕失敗。
+famous|有名的|BTS is very famous.|BTS 非常有名。
+fill|填滿|Fill the bottle with water.|把瓶子裝滿水。
+finally|最後；終於|Finally, we got home.|我們終於到家了。
+finish|完成|Finish your homework.|做完你的功課。
+follow|跟隨|Follow me.|跟我來。
+forget|忘記|Don't forget your key.|別忘了鑰匙。
+future|未來|Think about the future.|想想未來。
+habit|習慣|Reading is a good habit.|閱讀是好習慣。
+heavy|重的|This box is heavy.|這箱子很重。
+hurry|匆忙|Hurry up!|快點！
+important|重要的|This is important.|這很重要。
+improve|改善；進步|I want to improve my English.|我想讓英文進步。
+include|包含|The price includes tax.|價格含稅。
+instead|代替|Drink water instead of soda.|喝水代替汽水。
+invite|邀請|I invite you to my party.|我邀請你來派對。
+keep|保持；保留|Keep the receipt.|留著收據。
+lend|借出|Can you lend me some money?|可以借我一些錢嗎？
+lose|遺失；輸|Don't lose your ticket.|別弄丟你的票。
+mistake|錯誤|Everyone makes mistakes.|每個人都會犯錯。
+necessary|必要的|Is it necessary?|這有必要嗎？
+notice|注意到；通知|Did you notice the sign?|你有注意到告示嗎？
+order|訂購；順序|Put them in order.|把它們按順序排好。
+own|自己的；擁有|I have my own room.|我有自己的房間。
+practice|練習|Practice every day.|每天練習。
+prepare|準備|Prepare for the test.|準備考試。
+problem|問題|No problem.|沒問題。
+quickly|快速地|Finish it quickly.|快點完成。
+quiet|安靜的|Please be quiet.|請安靜。
+ready|準備好的|Are you ready?|你準備好了嗎？
+remember|記得|Remember to call me.|記得打給我。
+repeat|重複|Please repeat that.|請再說一次。
+return|歸還；返回|Return the book on Friday.|星期五還書。
+safe|安全的|Stay safe.|注意安全。
+schedule|行程；時間表|Check the schedule.|看一下時間表。
+send|寄送|Send me a message.|傳訊息給我。
+share|分享|Share it with your friends.|跟朋友分享。
+simple|簡單的|Keep it simple.|保持簡單。
+special|特別的|Today is a special day.|今天是特別的日子。
+spend|花費（時間、金錢）|I spend an hour on English.|我花一小時學英文。
+succeed|成功|If you try, you will succeed.|努力就會成功。
+suddenly|突然|Suddenly, it started to rain.|突然下起雨來。
+tired|疲累的|I am tired after work.|下班後我很累。
+together|一起|Let's study together.|我們一起讀書。
+travel|旅行|I want to travel to Korea.|我想去韓國旅行。
+understand|了解|I don't understand.|我不懂。
+usually|通常|I usually get up at six.|我通常六點起床。
+wait|等待|Wait a minute.|等一下。
+weather|天氣|The weather is nice today.|今天天氣很好。
+worry|擔心|Don't worry.|別擔心。
+give up|放棄|Never give up.|永不放棄。
+look for|尋找|I am looking for my phone.|我在找我的手機。
+take care of|照顧|Take care of yourself.|照顧好自己。
+be good at|擅長|She is good at math.|她擅長數學。
+on time|準時|The truck arrived on time.|卡車準時到了。
+in fact|事實上|In fact, I agree.|事實上我同意。
+find out|查明；發現|Let's find out why.|我們來查原因。
+get along with|與…相處融洽|I get along with my coworkers.|我跟同事處得好。
+look forward to|期待|I look forward to the concert.|我期待演唱會。
+as soon as possible|盡快|Reply as soon as possible.|請盡快回覆。`,
+sw:`sign in|登入|Sign in with your email.|用 email 登入。
+sign up|註冊|Sign up for free.|免費註冊。
+log out|登出|Click here to log out.|點這裡登出。
+settings|設定|Open the settings page.|打開設定頁。
+account|帳號|Create a new account.|建立新帳號。
+password|密碼|Enter your password.|輸入密碼。
+upload|上傳|Upload a file.|上傳檔案。
+download|下載|Download the latest version.|下載最新版本。
+deploy|部署|Deploy the site to Netlify.|把網站部署到 Netlify。
+build|建置|The build failed.|建置失敗。
+repository|儲存庫（repo）|Create a new repository on GitHub.|在 GitHub 建立新 repo。
+commit|提交（commit）|Commit your changes.|提交你的修改。
+push|推送|Push the code to GitHub.|把程式碼推到 GitHub。
+pull request|合併請求（PR）|Open a pull request.|開一個 PR。
+merge|合併|Merge this branch into main.|把這個分支合併到 main。
+branch|分支|Create a new branch.|建立新分支。
+clone|複製整個 repo|Clone the repository.|複製這個 repo。
+fork|分叉（複製別人的專案）|Fork this project.|fork 這個專案。
+issue|問題回報|Open an issue for this bug.|為這個 bug 開 issue。
+domain|網域|Add a custom domain.|加入自訂網域。
+environment variable|環境變數|Set the environment variable.|設定環境變數。
+function|函式|This function returns data.|這個函式回傳資料。
+log|紀錄|Check the deploy log.|查看部署紀錄。
+error|錯誤|An error occurred.|發生錯誤。
+warning|警告|You can ignore this warning.|這個警告可以忽略。
+cancel|取消|Click Cancel to stop.|按取消停止。
+confirm|確認|Confirm your email.|確認你的 email。
+delete|刪除|Delete this file?|要刪除這個檔案嗎？
+remove|移除|Remove this item.|移除這個項目。
+save|儲存|Save your changes.|儲存修改。
+discard|捨棄|Discard changes?|捨棄修改？
+edit|編輯|Edit the title.|編輯標題。
+preview|預覽|Preview the page.|預覽頁面。
+publish|發布|Publish the site.|發布網站。
+dashboard|主控台；儀表板|Go to your dashboard.|到你的主控台。
+permission|權限|You don't have permission.|你沒有權限。
+access|存取|Access denied.|拒絕存取。
+token|權杖（token）|Copy your API token.|複製你的 API token。
+usage|用量|Check your usage this month.|查看本月用量。
+limit|上限|You reached the limit.|你已達上限。
+upgrade|升級|Upgrade to Pro.|升級到 Pro。
+billing|帳單；付款|Update your billing info.|更新付款資訊。
+prompt|提示詞|Write a clear prompt.|寫清楚的提示詞。
+attach|附加（檔案）|Attach a file.|附加檔案。
+conversation|對話|Start a new conversation.|開始新對話。
+retry|重試|Click Retry.|按重試。
+copy|複製|Copy to clipboard.|複製到剪貼簿。
+paste|貼上|Paste the link here.|把連結貼在這。
+filter|篩選|Filter by date.|依日期篩選。
+sort|排序|Sort by name.|依名稱排序。
+refresh|重新整理|Refresh the page.|重新整理頁面。
+default|預設|Use the default settings.|使用預設設定。
+optional|選填的|This field is optional.|這欄是選填。
+required|必填的|Email is required.|Email 必填。
+enable|啟用|Enable notifications.|啟用通知。
+disable|停用|Disable this feature.|停用此功能。
+cache|快取|Clear the cache.|清除快取。
+version|版本|This is an old version.|這是舊版本。
+roll back|回復舊版本|Roll back to the last deploy.|回復到上次部署。
+redirect|重新導向|Set up a redirect.|設定重新導向。
+status|狀態|Check the build status.|查看建置狀態。`,
+ap:`passport|護照|May I see your passport?|可以看您的護照嗎？
+boarding pass|登機證|Here is your boarding pass.|這是您的登機證。
+check in|報到|Where do I check in?|在哪裡報到？
+gate|登機門|Go to Gate 12.|請到 12 號登機門。
+boarding|登機|Boarding starts at 10:30.|10:30 開始登機。
+departure|出發；出境|Departure time is 8 a.m.|出發時間早上 8 點。
+arrival|抵達；入境|Check the arrival board.|看入境看板。
+delay|延誤|The flight has a long delay.|班機延誤很久。
+layover|轉機停留|I have a two-hour layover in Tokyo.|我在東京轉機停留兩小時。
+transfer|轉機|Follow the transfer signs.|跟著轉機指標走。
+connecting flight|轉乘班機|I don't want to miss my connecting flight.|我不想錯過轉乘班機。
+terminal|航廈|Which terminal is it?|是哪個航廈？
+baggage claim|行李提領處|Where is the baggage claim?|行李提領處在哪？
+luggage|行李|My luggage is lost.|我的行李不見了。
+carry-on|隨身行李|Is this carry-on OK?|這件隨身行李可以嗎？
+checked baggage|托運行李|How much checked baggage can I bring?|我可以托運多少行李？
+overweight|超重|Your bag is overweight.|你的行李超重。
+security check|安檢|Take out your laptop at the security check.|安檢時請拿出筆電。
+customs|海關|Go through customs.|通過海關。
+immigration|入境審查|Line up for immigration.|排隊入境審查。
+declare|申報|Do you have anything to declare?|有東西要申報嗎？
+purpose|目的|What's the purpose of your visit?|您來訪的目的是？
+sightseeing|觀光|I'm here for sightseeing.|我來觀光。
+aisle seat|走道座位|I'd like an aisle seat.|我想要走道座位。
+window seat|靠窗座位|Can I have a window seat?|可以給我靠窗座位嗎？
+seat belt|安全帶|Fasten your seat belt.|請繫好安全帶。
+flight attendant|空服員|Ask the flight attendant.|問空服員。
+passenger|乘客|All passengers, please board now.|所有乘客請登機。
+destination|目的地|What's your destination?|你的目的地是哪？
+one-way ticket|單程票|I need a one-way ticket.|我需要單程票。
+round-trip ticket|來回票|A round-trip ticket is cheaper.|來回票比較便宜。
+exchange|兌換|Where can I exchange money?|哪裡可以換錢？
+currency|貨幣|What currency do they use?|他們用什麼貨幣？
+duty-free|免稅|Let's go to the duty-free shop.|去免稅店吧。
+restroom|洗手間|Where is the restroom?|洗手間在哪？
+lost and found|失物招領|Ask at the lost and found.|去失物招領處問。
+final call|最後登機廣播|This is the final call for flight BR198.|這是 BR198 班機最後登機廣播。
+jet lag|時差|I have jet lag.|我有時差。
+shuttle bus|接駁車|Take the shuttle bus to Terminal 2.|搭接駁車到第二航廈。
+aisle|走道|Please keep the aisle clear.|請保持走道淨空。
+window|窗戶|Close the window shade.|拉下窗戶遮陽板。
+on board|在飛機上|Welcome on board.|歡迎登機。
+take off|起飛|The plane will take off soon.|飛機快起飛了。
+land|降落|We will land in ten minutes.|我們十分鐘後降落。
+How long will you stay?|您會停留多久？|How long will you stay? Five days.|您會停留多久？五天。`,
+lay:`layover|轉機停留；短暫停留|Life can feel like a layover.|人生有時像一段短暫停留。
+rainy|下雨的|I stay home on rainy days.|下雨天我待在家。
+blue|藍色的；憂鬱的|I feel a little blue today.|我今天有點憂鬱。
+slow|慢的|Let's take it slow.|我們慢慢來。
+dance|跳舞|Dance with me.|跟我跳舞。
+again|再一次|Try it again.|再試一次。
+memory|回憶|It's a sweet memory.|那是甜蜜的回憶。
+moment|時刻|Enjoy the moment.|享受當下。
+lonely|寂寞的|I feel lonely at night.|我晚上覺得寂寞。
+miss|想念；錯過|I miss my old friends.|我想念老朋友。
+hold|抱住；握住|Hold my hand.|握住我的手。
+stay|留下|Please stay a little longer.|請再多待一會兒。
+forever|永遠|Friends forever.|永遠的朋友。
+softly|輕柔地|She sings softly.|她輕聲唱歌。
+heart|心|My heart is beating fast.|我心跳很快。
+umbrella|雨傘|Take an umbrella.|帶把傘。
+mood|心情；氛圍|This song sets the mood.|這首歌很有氛圍。
+gentle|溫柔的|He has a gentle voice.|他的聲音很溫柔。
+breathe|呼吸|Just breathe slowly.|慢慢呼吸就好。
+for us|為了我們|This plan is for us.|這個計畫是為了我們。
+fall in love|墜入愛河|They fall in love in the movie.|他們在電影裡相愛。
+step by step|一步一步|Learn step by step.|一步一步學。
+solo|個人的；獨唱|This is his first solo album.|這是他第一張個人專輯。
+album|專輯|The album has five songs.|這張專輯有五首歌。`,
+swim:`swim|游泳|I swim every weekend.|我每個週末游泳。
+wave|波浪|A big wave is coming.|大浪來了。
+tide|潮汐；潮流|The tide comes in at night.|晚上漲潮。
+ocean|海洋|The ocean is very deep.|海非常深。
+float|漂浮|Wood can float on water.|木頭能浮在水上。
+afloat|漂浮著的；撐住|I'm trying to stay afloat.|我努力撐下去。
+shark|鯊魚|Sharks live in the sea.|鯊魚住在海裡。
+moon|月亮|The moon is bright tonight.|今晚月亮很亮。
+deep|深的|Take a deep breath.|深呼吸。
+dive|潛水；跳水|Dive into the water.|跳進水裡。
+sink|下沉|The stone will sink.|石頭會沉下去。
+current|水流；目前的|The current is strong here.|這裡水流很強。
+flow|流動；順勢|Go with the flow.|順其自然。
+pace|步調|Move at your own pace.|照自己的步調走。
+push on|繼續前進|We push on after a hard day.|辛苦一天後我們繼續前進。
+keep going|持續前進|Keep going, don't stop.|繼續，別停。
+struggle|掙扎；奮鬥|Everyone has a struggle.|每個人都有難關。
+weight|重量；重擔|I feel the weight of work.|我感受到工作的重擔。
+shore|岸邊|We walked along the shore.|我們沿著岸邊走。
+storm|暴風雨|The storm will pass.|暴風雨會過去。
+brave|勇敢的|Be brave.|勇敢一點。
+journey|旅程|Life is a long journey.|人生是漫長旅程。
+calm|平靜的|Stay calm.|保持冷靜。
+think about|思考；想到|Don't think about it too much.|別想太多。`};
+const CATS=[{id:'jh',name:'國中單字'},{id:'sw',name:'軟體介面'},{id:'ap',name:'機場'},{id:'lay',name:'V《Layover》'},{id:'swim',name:'BTS〈SWIM〉'}];
+const MODES=[{id:'choice',name:'看英文選中文'},{id:'type',name:'看英文打中文'},{id:'listen',name:'聽發音選中文'},{id:'cloze',name:'例句填空'},{id:'flash',name:'閃卡自評'}];
+const INT=[0,1,2,4,7,15,30];
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const KEY='vocab-pass-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign({p:{},custom:[],set:{},streak:0,last:0},S||{});
+S.set=Object.assign({cats:['jh'],mode:'choice',n:20,rate:'0.85',auto:true,voice:''},S.set);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let WORDS=[];
+function allCats(){const c=CATS.slice();[...new Set(S.custom.map(w=>w.cat))].forEach(n=>c.push({id:'c_'+n,name:n,custom:true}));return c}
+function rebuild(){
+  WORDS=[];
+  for(const k in RAW)RAW[k].trim().split('\n').forEach(l=>{const [en,zh,ex='',exzh='']=l.split('|').map(s=>s.trim());if(en&&zh)WORDS.push({id:k+':'+en,cat:k,en,zh,ex,exzh})});
+  S.custom.forEach(w=>WORDS.push({id:'c_'+w.cat+':'+w.en,cat:'c_'+w.cat,en:w.en,zh:w.zh,ex:w.ex||'',exzh:w.exzh||''}));
+  const ids=allCats().map(c=>c.id);S.set.cats=S.set.cats.filter(c=>ids.includes(c));if(!S.set.cats.length)S.set.cats=['jh'];
+}
+const catName=id=>(allCats().find(c=>c.id===id)||{name:id}).name;
+const prog=w=>S.p[w.id];
+const isWeak=w=>{const p=prog(w);return p&&p.w>0&&p.b<3};
+
+/* speech */
+let voices=[];
+function loadVoices(){
+  if(!('speechSynthesis' in window))return;
+  voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const pref=voices.find(v=>/Google US|Aria|Jenny|Samantha|Zira/i.test(v.name))||voices.find(v=>/en-US/i.test(v.lang))||voices[0];
+  if(!S.set.voice&&pref)S.set.voice=pref.name;
+  $('voice').innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.name)}"${v.name===S.set.voice?' selected':''}>${esc(v.name.replace(/Microsoft |Online \(Natural\)|Google /g,'').slice(0,28))} (${esc(v.lang)})</option>`).join(''):'<option>此瀏覽器沒有英文語音</option>';
+}
+function say(t,rate){
+  if(!('speechSynthesis' in window)||!t)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=voices.find(v=>v.name===S.set.voice);if(v)u.voice=v;u.rate=rate||+S.set.rate;speechSynthesis.speak(u)}catch(e){}
+}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
+
+/* stats */
+function stats(){
+  const t=dayNum();let due=0,mas=0,weak=0;
+  WORDS.forEach(w=>{const p=prog(w);if(!p)return;if(p.d<=t)due++;if(p.b>=4)mas++;if(p.w>0&&p.b<3)weak++});
+  $('stDue').textContent=due;$('stMaster').textContent=mas;$('stWeak').textContent=weak;
+  $('stStreak').textContent=(S.last===t||S.last===t-1)?S.streak:0;
+  const pool=poolOf(S.set.cats);const pd=pool.filter(w=>prog(w)&&prog(w).d<=t).length,pn=pool.filter(w=>!prog(w)).length;
+  $('planHint').textContent=`所選範圍共 ${pool.length} 字：到期複習 ${pd}、還沒學 ${pn}。優先出到期的，再補新字。快捷鍵：1–4 選答案、Enter 下一題、空白鍵發音。`;
+}
+const poolOf=cats=>WORDS.filter(w=>cats.includes(w.cat));
+
+/* setup UI */
+function renderSetup(){
+  $('catChips').innerHTML=allCats().map(c=>`<button class="chip${S.set.cats.includes(c.id)?' on':''}" data-cat="${esc(c.id)}">${esc(c.name)}<small>${poolOf([c.id]).length}</small></button>`).join('');
+  $('modeChips').innerHTML=MODES.map(m=>`<button class="chip${S.set.mode===m.id?' on':''}" data-mode="${m.id}">${m.name}</button>`).join('');
+  $('nChips').innerHTML=[10,20,30,50].map(n=>`<button class="chip${S.set.n===n?' on':''}" data-n="${n}">${n} 題</button>`).join('');
+  $('auto').checked=S.set.auto;$('rate').value=S.set.rate;
+  stats();
+}
+$('catChips').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;const c=b.dataset.cat,i=S.set.cats.indexOf(c);if(i>=0){if(S.set.cats.length>1)S.set.cats.splice(i,1)}else S.set.cats.push(c);save();renderSetup()};
+$('modeChips').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;S.set.mode=b.dataset.mode;save();renderSetup()};
+$('nChips').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;S.set.n=+b.dataset.n;save();renderSetup()};
+$('auto').onchange=e=>{S.set.auto=e.target.checked;save()};
+$('rate').onchange=e=>{S.set.rate=e.target.value;save();say('Hello')};
+$('voice').onchange=e=>{S.set.voice=e.target.value;save();say('Hello')};
+
+/* session */
+let Q=null;
+function blankOf(w){
+  if(!w.ex)return null;
+  const re=new RegExp('\\b'+w.en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|d|ing)?\\b','i');
+  const m=w.ex.match(re);if(!m)return null;
+  return esc(w.ex.slice(0,m.index))+'<b class="blank">_____</b>'+esc(w.ex.slice(m.index+m[0].length));
+}
+function buildQueue(pool,n){
+  const t=dayNum();
+  const due=shuffle(pool.filter(w=>prog(w)&&prog(w).d<=t)).sort((a,b)=>prog(a).b-prog(b).b);
+  let q=due.slice(0,n);
+  if(q.length<n)q.push(...shuffle(pool.filter(w=>!prog(w))).slice(0,n-q.length));
+  if(q.length<n)q.push(...shuffle(pool.filter(w=>!q.includes(w))).slice(0,n-q.length));
+  return shuffle(q);
+}
+function start(weakOnly){
+  const mode=S.set.mode;
+  let pool=weakOnly?WORDS.filter(isWeak):poolOf(S.set.cats);
+  if(mode==='cloze')pool=pool.filter(blankOf);
+  if(!pool.length){toast(weakOnly?'目前沒有弱字，太棒了':'這個範圍沒有可用的題目');return}
+  Q={mode,q:buildQueue(pool,S.set.n),i:0,right:0,total:0,missed:[],seen:new Set(),answered:false};
+  $('setup').hidden=true;$('done').hidden=true;$('quiz').hidden=false;
+  show();
+}
+$('go').onclick=()=>start(false);
+$('goWeak').onclick=()=>start(true);
+$('quit').onclick=()=>finish();
+
+function opts(w,field,n=4){
+  const same=shuffle(WORDS.filter(x=>x.cat===w.cat&&x[field]!==w[field]));
+  const other=shuffle(WORDS.filter(x=>x.cat!==w.cat&&x[field]!==w[field]));
+  const pick=[],seen=new Set([w[field]]);
+  for(const x of same.concat(other)){if(pick.length>=n-1)break;if(!seen.has(x[field])){seen.add(x[field]);pick.push(x[field])}}
+  return shuffle([w[field],...pick]);
+}
+function levelHtml(w){const b=(prog(w)||{b:0}).b;return `<div class="lv">${INT.slice(1).map((_,i)=>`<i class="${i<b?'f':''}"></i>`).join('')}</div>`}
+function show(){
+  const w=Q.q[Q.i];Q.answered=false;Q.cur=w;
+  $('cnt').textContent=`${Q.i+1} / ${Q.q.length}`;
+  $('progBar').style.width=(Q.i/Q.q.length*100)+'%';
+  const p=prog(w);const tag=!p?'新字':(p.w>0&&p.b<3?'弱字':'複習');
+  let main='';
+  if(Q.mode==='listen')main=`<button class="big-spk" data-say="${esc(w.en)}" aria-label="再聽一次">${SPK}</button><div class="hint">按喇叭再聽一次</div>`;
+  else if(Q.mode==='cloze')main=`<div class="sent">${blankOf(w)}</div><div class="sentzh">${esc(w.exzh)}</div>`;
+  else main=`<div class="word">${esc(w.en)}</div><div class="spk"><button data-say="${esc(w.en)}">${SPK}發音</button><button data-say="${esc(w.en)}" data-rate="0.6">${SPK}慢速</button></div>`;
+  $('card').innerHTML=`<div class="pass"><div class="pass-main"><div class="pass-top"><span class="tag">${esc(catName(w.cat))}</span><span>${tag}</span></div>${main}</div>
+   <div class="stub"><div><div class="k">登機序號</div><div class="v">${String(Q.i+1).padStart(2,'0')}</div></div><div><div class="k">熟練等級</div><div class="v">${p?p.b:0}/6</div>${levelHtml(w)}</div></div></div>`;
+  $('fb').innerHTML='';
+  if(Q.mode==='type'){
+    $('ans').innerHTML=`<form class="typebox" id="tf"><input type="text" id="ti" placeholder="輸入中文意思" autocomplete="off"><button class="btn">確定</button></form><div class="hint">不確定就打想到的意思，判錯時可按「其實我答對了」。</div>`;
+    $('tf').onsubmit=e=>{e.preventDefault();if(Q.answered)return;checkType($('ti').value)};
+    setTimeout(()=>$('ti').focus(),50);
+  }else if(Q.mode==='flash'){
+    $('ans').innerHTML=`<div class="start"><button class="btn" id="flip">翻面看答案</button></div>`;
+    $('flip').onclick=()=>{feedback(null);};
+  }else{
+    const field=Q.mode==='cloze'?'en':'zh';Q.field=field;
+    $('ans').innerHTML=`<div class="opts">${opts(w,field).map((o,i)=>`<button class="opt" data-v="${esc(o)}"><b>${i+1}</b><span>${esc(o)}</span></button>`).join('')}</div>`;
+  }
+  if(S.set.auto&&Q.mode!=='cloze')say(w.en);
+}
+$('card').onclick=e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say,b.dataset.rate&&+b.dataset.rate)};
+$('ans').onclick=e=>{const b=e.target.closest('.opt');if(!b||Q.answered)return;choose(b)};
+function choose(b){
+  const w=Q.cur,ok=b.dataset.v===w[Q.field];
+  document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.dataset.v===w[Q.field])o.classList.add('ok')});
+  if(!ok)b.classList.add('no');
+  record(ok);feedback(ok);
+}
+function norm(s){return s.replace(/[\s。，,、；;（）()…\.!?！？～~]/g,'')}
+function checkType(v){
+  const w=Q.cur,a=norm(v);
+  const parts=w.zh.split(/[；;、，,（）()]/).map(norm).filter(x=>x.length);
+  const ok=!!a&&parts.some(m=>m.includes(a)&&a.length>=Math.min(2,m.length)||a.includes(m));
+  $('ti').disabled=true;record(ok);feedback(ok,v);
+}
+function grade(w,ok){
+  const p=Object.assign({b:0,d:0,w:0,c:0},S.p[w.id]);
+  if(ok){p.b=Math.min(6,p.b+1);p.c++}else{p.b=0;p.w++}
+  p.d=dayNum()+(ok?INT[p.b]:0);S.p[w.id]=p;
+  const t=dayNum();if(S.last!==t){S.streak=S.last===t-1?S.streak+1:1;S.last=t}
+  save();
+}
+function record(ok){
+  const w=Q.cur;Q.answered=true;Q.lastOk=ok;Q.first=!Q.seen.has(w.id);Q.reinserted=false;
+  if(Q.first){Q.seen.add(w.id);Q.total++;Q.prev=S.p[w.id]?Object.assign({},S.p[w.id]):null;Q.prevStreak=[S.streak,S.last];grade(w,ok);if(ok)Q.right++;else Q.missed.push(w)}
+  if(!ok&&Q.first){Q.q.splice(Math.min(Q.q.length,Q.i+3),0,w);Q.reinserted=true}
+}
+function feedback(ok,typed){
+  const w=Q.cur;
+  const ex=w.ex?`<div class="ex"><div>${esc(w.ex)} <button class="ic" data-say="${esc(w.ex)}" aria-label="唸例句">${SPK}</button></div><div>${esc(w.exzh)}</div></div>`:'';
+  let head,acts='';
+  if(ok===null){head='<h3>答案</h3>';acts=`<button class="btn" data-g="1">我會了</button><button class="btn ghost" data-g="0">還不會</button>`}
+  else{
+    head=ok?'<h3>答對了</h3>':`<h3>${typed!==undefined?'你寫的：'+esc(typed||'（空白）'):'答錯了，等等會再出現'}</h3>`;
+    if(!ok&&typed!==undefined&&Q.first)acts+=`<button class="btn ghost" id="override">其實我答對了</button>`;
+    acts=`<button class="btn" id="next">下一題 Enter</button>`+acts;
+  }
+  $('fb').innerHTML=`<div class="fb ${ok===null?'':ok?'ok':'no'}">${head}<div class="ans">${esc(w.en)} <button class="ic" data-say="${esc(w.en)}" aria-label="發音">${SPK}</button>　${esc(w.zh)}</div>${ex}<div class="acts">${acts}</div></div>`;
+  if(Q.mode==='listen'||Q.mode==='cloze')say(w.en);
+  if(ok===null)Q.answered='flip';
+}
+$('fb').onclick=e=>{
+  const s=e.target.closest('[data-say]');if(s){say(s.dataset.say);return}
+  if(e.target.closest('#next')){next();return}
+  const g=e.target.closest('[data-g]');if(g){record(g.dataset.g==='1');next();return}
+  if(e.target.closest('#override')){
+    const w=Q.cur;if(Q.prev)S.p[w.id]=Q.prev;else delete S.p[w.id];[S.streak,S.last]=Q.prevStreak;
+    grade(w,true);Q.right++;Q.missed.pop();
+    if(Q.reinserted){const k=Q.q.lastIndexOf(w);if(k>Q.i)Q.q.splice(k,1)}
+    Q.lastOk=true;toast('已改成答對');next();
+  }
+};
+function next(){Q.i++;if(Q.i>=Q.q.length)finish();else show();stats()}
+function finish(){
+  if(!Q)return;
+  $('quiz').hidden=true;$('done').hidden=false;
+  const pct=Q.total?Math.round(Q.right/Q.total*100):0;
+  const msg=pct>=90?'很穩，明天繼續':pct>=70?'不錯，錯的字明天會先出':'沒關係，錯的字會一直回來找你，多見幾次就記住了';
+  $('done').innerHTML=`<div class="hint">本回完成</div><div class="score">${Q.right} / ${Q.total}</div><div>${msg}</div>
+   ${Q.missed.length?`<div class="miss"><div class="lbl">這回錯的字</div><table><tbody>${Q.missed.map(w=>`<tr><td><button class="ic" data-say="${esc(w.en)}">${SPK}</button> ${esc(w.en)}</td><td>${esc(w.zh)}</td></tr>`).join('')}</tbody></table></div>`:''}
+   <div class="start"><button class="btn" id="again">再來一回</button>${Q.missed.length?'<button class="btn ghost" id="redo">只練這回錯的</button>':''}<button class="btn ghost" id="home">回設定</button></div>`;
+  stats();
+}
+$('done').onclick=e=>{
+  const s=e.target.closest('[data-say]');if(s){say(s.dataset.say);return}
+  if(e.target.closest('#again'))start(false);
+  else if(e.target.closest('#home')){$('done').hidden=true;$('setup').hidden=false;Q=null;renderSetup()}
+  else if(e.target.closest('#redo')){const m=Q.missed.slice();Q={mode:S.set.mode==='cloze'?'choice':S.set.mode,q:shuffle(m),i:0,right:0,total:0,missed:[],seen:new Set()};$('done').hidden=true;$('quiz').hidden=false;show()}
+};
+document.addEventListener('keydown',e=>{
+  if(!Q||$('quiz').hidden)return;
+  const inInput=e.target.tagName==='INPUT'&&!e.target.disabled;
+  if(!Q.answered&&/^[1-4]$/.test(e.key)&&!inInput){const b=document.querySelectorAll('.opt')[+e.key-1];if(b){e.preventDefault();choose(b)}}
+  else if(e.key==='Enter'&&Q.answered===true&&!inInput){e.preventDefault();next()}
+  else if(e.key===' '&&!inInput){e.preventDefault();say(Q.cur.en)}
+});
+
+/* list */
+function renderList(){
+  const q=$('q').value.trim().toLowerCase(),c=$('lcat').value,wk=$('lweak').checked;
+  const rows=WORDS.filter(w=>(!c||w.cat===c)&&(!wk||isWeak(w))&&(!q||w.en.toLowerCase().includes(q)||w.zh.includes(q)));
+  $('lcount').textContent=`${rows.length} 筆`+(rows.length>400?'（只顯示前 400 筆）':'');
+  $('ltb').innerHTML=rows.slice(0,400).map(w=>{const p=prog(w)||{b:0,w:0};return `<tr><td><button class="ic" data-say="${esc(w.en)}" aria-label="發音">${SPK}</button> ${esc(w.en)}</td><td>${esc(w.zh)}</td><td class="hide-s">${esc(catName(w.cat))}</td><td class="n">${p.b}</td><td class="n">${p.w||''}</td></tr>`}).join('')||'<tr><td colspan="5">沒有符合的單字</td></tr>';
+}
+function renderLcat(){const v=$('lcat').value;$('lcat').innerHTML='<option value="">全部分類</option>'+allCats().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('lcat').value=v}
+$('q').oninput=renderList;$('lcat').onchange=renderList;$('lweak').onchange=renderList;
+$('ltb').onclick=e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say)};
+
+/* import */
+function renderCust(){
+  const names=[...new Set(S.custom.map(w=>w.cat))];
+  $('clist').innerHTML=names.map(n=>`<div><span>${esc(n)}（${S.custom.filter(w=>w.cat===n).length} 字）</span><button class="btn ghost sm" data-del="${esc(n)}">刪除</button></div>`).join('');
+}
+$('cadd').onclick=()=>{
+  const name=$('cname').value.trim()||'我的單字';let n=0;
+  $('ctext').value.split('\n').forEach(l=>{
+    l=l.trim();if(!l)return;
+    let a=l.includes('|')?l.split('|'):l.includes('\t')?l.split('\t'):(i=>i>0?[l.slice(0,i),l.slice(i+1)]:[l])(l.indexOf(','));
+    a=a.map(s=>s.trim());if(!a[0]||!a[1])return;
+    const ix=S.custom.findIndex(w=>w.cat===name&&w.en.toLowerCase()===a[0].toLowerCase());
+    const rec={cat:name,en:a[0],zh:a[1],ex:a[2]||'',exzh:a[3]||''};
+    if(ix>=0)S.custom[ix]=rec;else S.custom.push(rec);n++;
+  });
+  if(!n){toast('沒有讀到單字，檢查格式');return}
+  save();rebuild();$('ctext').value='';const id='c_'+name;if(!S.set.cats.includes(id))S.set.cats.push(id);save();
+  renderAll();toast(`已匯入 ${n} 字到「${name}」`);
+};
+$('clist').onclick=e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='再按一次確認';return}
+  const n=b.dataset.del;S.custom=S.custom.filter(w=>w.cat!==n);save();rebuild();renderAll();toast('已刪除');
+};
+$('bcopy').onclick=async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('備份碼已複製')}catch(e){$('btext').value=t;$('btext').select();toast('請手動複製下方文字')}};
+$('bres').onclick=()=>{try{const o=JSON.parse($('btext').value);if(!o||typeof o.p!=='object')throw 0;S=Object.assign(S,o);save();rebuild();renderAll();$('btext').value='';toast('已還原')}catch(e){toast('備份碼格式不對')}};
+$('breset').onclick=e=>{const b=e.target;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='再按一次清除';return}S.p={};S.streak=0;S.last=0;save();b.dataset.armed='';b.textContent='清除所有進度';renderAll();toast('進度已清除')};
+
+/* tabs */
+function tab(t){
+  if(!['practice','list','import'].includes(t))t='practice';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  ['practice','list','import'].forEach(s=>$(s).hidden=s!==t);
+  if(t==='list')renderList();
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab(b.dataset.tab);try{history.replaceState(null,'','#'+b.dataset.tab)}catch(x){location.hash=b.dataset.tab}}};
+window.addEventListener('hashchange',()=>tab(location.hash.slice(1)));
+
+function renderAll(){renderSetup();renderLcat();renderList();renderCust()}
+rebuild();renderAll();tab(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
