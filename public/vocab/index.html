@@ -5,33 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shixianba 單字複習</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 友善的教練，務實、鼓勵，不囉嗦
    IDEA: 航空登機證——每個單字是一張要「登機」的票（呼應 Layover／機場）
    PICTURE: 練習區正中的登機證測驗卡本身
    COLOUR and TYPE: 海青色頂帶、白色票卡、珊瑚紅點綴；Outfit + Noto Sans TC
    LAYOUT: 頂部數據列、分頁、置中單欄 760px，手機自動堆疊 */
-:root{color-scheme:light dark;--bg:light-dark(#e8f1f2,#06171c);--ink:light-dark(#0c262d,#e3f0f1);--mut:light-dark(#4c6a71,#8eaeb4);--sea:light-dark(#0f5d6b,#0a3641);--card:light-dark(#ffffff,#0f2a32);--soft:light-dark(#f2f7f8,#0b2229);--line:light-dark(#cfe0e2,#1f434c);--acc:#ff5d47;--ok:light-dark(#137d52,#3ccf8e);--bad:light-dark(#cc3523,#ff7b68)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f5f0e8;--ink:#2a2118;--mut:#8a7a65;--sea:#2c5f8a;--card:#fdfaf4;--soft:#f5f0e8;--line:#e0d8c8;--dim:#c8bfaf;--acc:#2c5f8a;--ok:#1a7a5e;--bad:#c0392b;--gold:#b8860b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Outfit","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;font-synthesis:none}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--dim) 1px,transparent 1px),linear-gradient(90deg,var(--dim) 1px,transparent 1px);background-size:40px 40px;opacity:.35;pointer-events:none;z-index:-1}
+*,i,em,cite,var,address{font-style:normal!important}
+input[type=checkbox]{accent-color:var(--sea)}
+.mono{font-family:"DM Mono",monospace}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.top{background:var(--sea);color:#fff;padding:28px max(5vw,16px) 22px}
+.top{color:var(--ink);padding:28px max(5vw,16px) 18px;border-bottom:1px solid var(--line)}
 .wrap{max-width:760px;margin:0 auto}
-h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
-.sub{margin:6px 0 18px;opacity:.85}
+h1{font-family:"DM Mono",monospace;font-size:clamp(30px,6vw,42px);line-height:1.05;margin:0;font-weight:500}
+h1 span{color:var(--sea)}
+.sub{margin:6px 0 18px;color:var(--mut)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-size:26px;line-height:1.1;font-weight:800}
-.stat span{font-size:13px;opacity:.85}
-nav{display:flex;gap:6px;max-width:760px;margin:16px auto 0;padding:0 max(5vw,16px)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 2px 12px rgba(100,80,50,.07)}
+.stat b{display:block;font-family:"DM Mono",monospace;font-size:26px;line-height:1.1;font-weight:500}
+.stat span{font-size:13px;color:var(--mut)}
+nav{display:flex;gap:6px;width:min(760px,calc(100% - 2*max(5vw,16px)));margin:16px auto 0}
 nav button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600}
-nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-main{max-width:760px;margin:0 auto;padding:16px max(5vw,16px) 60px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+nav button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+main{width:min(760px,calc(100% - 2*max(5vw,16px)));margin:0 auto;padding:16px 0 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 2px 12px rgba(100,80,50,.07)}
 .lbl{font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:600}
 .lbl:first-child{margin-top:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -49,15 +53,16 @@ textarea{width:100%;min-height:140px;resize:vertical}
 .hint{font-size:13px;color:var(--mut);margin-top:8px}
 /* boarding pass */
 .bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;color:var(--mut)}
+.bar .btn{flex:none}
 .prog{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
-.pass{display:flex;background:var(--card);border-radius:18px;box-shadow:0 10px 30px -12px rgba(6,40,48,.35);overflow:hidden;animation:in .35s ease}
+.pass{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 18px rgba(100,80,50,.12);overflow:hidden;animation:in .35s ease}
 @keyframes in{from{transform:translateY(10px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.pass{animation:none}.prog i{transition:none}}
 .pass-main{flex:1;padding:20px 22px 22px;position:relative}
 .pass-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);font-weight:600}
 .tag{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
-.word{font-size:clamp(34px,8vw,52px);font-weight:800;line-height:1.1;margin:18px 0 6px;overflow-wrap:anywhere}
+.word{font-size:clamp(34px,8vw,52px);font-weight:700;line-height:1.1;margin:18px 0 6px;overflow-wrap:anywhere}
 .sent{font-size:20px;line-height:1.5;margin:16px 0 6px}
 .sent .blank{color:var(--acc)}
 .sentzh{color:var(--mut)}
@@ -70,7 +75,7 @@ textarea{width:100%;min-height:140px;resize:vertical}
 .stub::before,.stub::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
 .stub::before{top:-10px}.stub::after{bottom:-10px}
 .stub .k{font-size:12px;color:var(--mut)}
-.stub .v{font-size:22px;font-weight:800;line-height:1.2}
+.stub .v{font-family:"DM Mono",monospace;font-size:22px;font-weight:500;line-height:1.2}
 .lv{display:flex;gap:3px;margin-top:6px}.lv i{flex:1;height:6px;border-radius:3px;background:var(--line)}.lv i.f{background:var(--ok)}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .opt{min-height:60px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:17px}
@@ -87,7 +92,7 @@ textarea{width:100%;min-height:140px;resize:vertical}
 .fb .ex{margin-top:8px}.fb .ex div:last-child{color:var(--mut)}
 .fb .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .done{text-align:center}
-.score{font-size:clamp(48px,12vw,72px);font-weight:800;line-height:1;margin:6px 0}
+.score{font-family:"DM Mono",monospace;font-size:clamp(48px,12vw,72px);font-weight:500;line-height:1;margin:6px 0}
 .miss{text-align:left;margin-top:14px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -113,7 +118,7 @@ pre{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;o
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>Shixianba</h1>
+  <h1>Shixian<span>ba</span></h1>
   <p class="sub">單字複習・看英文想中文，每天 10 分鐘。答對升級，答錯會再出現。</p>
   <div class="stats">
     <div class="stat"><b id="stDue">0</b><span>今天該複習</span></div>
